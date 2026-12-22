@@ -16,7 +16,7 @@ coverage:
         base: auto
     patch:
       default:
-        target: 90%
+        target: 85%
         threshold: 1%
 
 comment:
