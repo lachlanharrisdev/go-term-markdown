@@ -4,6 +4,9 @@
 [![codecov](https://codecov.io/gh/lachlanharrisdev/go-term-markdown/branch/main/graph/badge.svg)](https://codecov.io/gh/lachlanharrisdev/go-term-markdown)
 [![GitHub license](https://img.shields.io/github/license/lachlanharrisdev/go-term-markdown.svg)](https://github.com/lachlanharrisdev/go-term-markdown/blob/main/LICENSE)
 
+> [!WARNING]
+> This repo has been archived in favour of the original ([MichaelMure/go-term-markdown](https://github.com/MichaelMure/go-term-markdown)), as I have taken over primary maintenance. 
+
 `go-term-markdown` is a go package implementing a Markdown renderer for the 
 terminal.
 
