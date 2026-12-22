@@ -13,6 +13,7 @@ terminal is occasionally challenging and some adaptation had to be made.
 Features:
 - formatting
 - lists
+- task lists
 - tables
 - images
 - code blocks with syntax highlighting

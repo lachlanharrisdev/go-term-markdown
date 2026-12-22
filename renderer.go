@@ -8,6 +8,7 @@ import (
 	"math"
 	"net/http"
 	"os"
+	"strconv"
 	"strings"
 	"time"
 	"unicode"
@@ -39,6 +40,7 @@ BlockQuote --> CodeBlock
 BlockQuote --> List
 BlockQuote --> Paragraph
 Del --> Emph
+Del --> Softbreak
 Del --> Strong
 Del --> Text
 Document --> BlockQuote
@@ -49,6 +51,7 @@ Document --> HTMLBlock
 Document --> List
 Document --> Paragraph
 Document --> Table
+Emph --> Softbreak
 Emph --> Text
 Heading --> Code
 Heading --> Del
@@ -56,6 +59,7 @@ Heading --> Emph
 Heading --> HTMLSpan
 Heading --> Image
 Heading --> Link
+Heading --> Softbreak
 Heading --> Strong
 Heading --> Text
 Image --> Text
@@ -71,9 +75,12 @@ Paragraph --> Hardbreak
 Paragraph --> HTMLSpan
 Paragraph --> Image
 Paragraph --> Link
+Paragraph --> Softbreak
 Paragraph --> Strong
+Paragraph --> TaskMarker
 Paragraph --> Text
 Strong --> Emph
+Strong --> Softbreak
 Strong --> Text
 TableBody --> TableRow
 TableCell --> Code
@@ -82,6 +89,7 @@ TableCell --> Emph
 TableCell --> HTMLSpan
 TableCell --> Image
 TableCell --> Link
+TableCell --> Softbreak
 TableCell --> Strong
 TableCell --> Text
 TableHeader --> TableRow
@@ -190,6 +198,9 @@ func (r *renderer) RenderNode(w io.Writer, node ast.Node, entering bool) ast.Wal
 			// numbered list
 			case node.ListFlags&ast.ListTypeOrdered != 0:
 				itemNumber := 1
+				if list, ok := node.GetParent().(*ast.List); ok && list.Start > 1 {
+					itemNumber = list.Start
+				}
 				siblings := node.GetParent().GetChildren()
 				for _, sibling := range siblings {
 					if sibling == node {
@@ -362,11 +373,22 @@ func (r *renderer) RenderNode(w io.Writer, node ast.Node, entering bool) ast.Wal
 		r.renderCodeBlock(w, node)
 
 	case *ast.Softbreak:
-		// not actually implemented in gomarkdown
-		r.inlineAccumulator.WriteString("\n")
+		// a soft break is a space, except in blockquotes
+		if shouldCleanText(node) {
+			r.inlineAccumulator.WriteString(" ")
+		} else {
+			r.inlineAccumulator.WriteString("\n")
+		}
 
 	case *ast.Hardbreak:
 		r.inlineAccumulator.WriteString("\n")
+
+	case *TaskMarker:
+		if node.Checked {
+			r.inlineAccumulator.WriteString(Green("☑ "))
+		} else {
+			r.inlineAccumulator.WriteString("☐ ")
+		}
 
 	case *ast.Code:
 		r.inlineAccumulator.WriteString(BlueBgItalic(string(node.Literal)))
@@ -626,7 +648,7 @@ func (r *renderer) renderHTMLBlock(w io.Writer, node *ast.HTMLBlock) {
 						r.addPad("  ")
 
 					case "ol":
-						itemNumber := 1
+						itemNumber := getOlHTMLAttr(node.Attr)
 						previous := node.PrevSibling
 						for previous != nil {
 							itemNumber++
@@ -803,6 +825,17 @@ func getAHTMLAttr(attrs []html.Attribute) (href, alt string) {
 		}
 	}
 	return
+}
+
+func getOlHTMLAttr(attrs []html.Attribute) int {
+	for _, attr := range attrs {
+		if attr.Key == "start" {
+			if n, err := strconv.Atoi(attr.Val); err == nil {
+				return n
+			}
+		}
+	}
+	return 1
 }
 
 func getTdHTMLAttr(attrs []html.Attribute) CellAlign {
