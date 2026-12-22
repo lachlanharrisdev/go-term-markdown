@@ -11,6 +11,8 @@ func FuzzRender(f *testing.F) {
 		"| a | b |\n|---|----|\n| 1 | 2  |\n",
 		"> blockquote\n>\n> with *emphasis*\n",
 		"1. item one\n2. item two\n",
+		"- [x] done\n- [ ] todo\n",
+		"soft line\nbreak inside a paragraph\n",
 		"<span><a href=\"https://example.com\">link</a></span>\n",
 		"~~strike~~ and [inline](https://example.com)\n",
 		"",

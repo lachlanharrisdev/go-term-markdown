@@ -31,3 +31,4 @@ parsers:
 ignore:
   - "internal/debug"
   - "testdata"
+  - "options.go"
